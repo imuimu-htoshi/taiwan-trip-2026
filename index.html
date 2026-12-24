@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>台湾 4泊5日</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&display=swap">
+<style>
+/* 白地・文字は1色。色は「何日目か」と「移動手段」だけに使う */
+:root{
+  --bg:#ffffff; --ink:#151515; --line:#e6e6e6; --soft:#f4f6f8;
+  --blue:#1a73e8; --must:#ffd43b;
+  --mrt:#1a73e8; --walk:#5f6b75; --bus:#e8710a; --taxi:#9334e6; --air:#0b8043;
+  --day:#d93025;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",-apple-system,"Hiragino Sans",sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+a{color:var(--blue)}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+header{padding-block:28px 12px}
+header h1{font-size:28px;font-weight:800;margin:0;letter-spacing:.02em}
+header p{margin:4px 0 0;font-size:15px}
+
+/* 日付タブ（スクロールしても上に残る） */
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-block:10px;border-bottom:1px solid var(--line)}
+.tabs button{min-height:52px;border:2px solid var(--line);background:var(--bg);border-radius:10px;cursor:pointer;line-height:1.2;padding:4px 2px}
+.tabs button span{display:block;font-size:12px}
+.tabs button b{font-size:15px}
+.tabs button[aria-selected="true"]{border-color:var(--day);background:var(--day);color:#fff}
+
+.dayhead{padding-block:20px 12px}
+.dayhead .when{display:inline-block;background:var(--day);color:#fff;font-weight:600;font-size:14px;border-radius:6px;padding:2px 10px}
+.dayhead h2{font-size:26px;font-weight:800;margin:6px 0 0;text-wrap:balance}
+
+.map{position:relative;width:100%;aspect-ratio:4/3;max-height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;border:0}
+.btn.primary{background:var(--blue);color:#fff;margin-top:10px}
+.btn.primary:active{filter:brightness(.92)}
+
+/* 行程 */
+.tl{list-style:none;margin:20px 0 0;padding:0}
+.stop{display:grid;grid-template-columns:58px 1fr;gap:12px;padding-block:12px;border-top:1px solid var(--line)}
+.stop:first-child{border-top:0}
+.stop time{font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;padding-top:2px}
+.stop h3{margin:0;font-size:18px;font-weight:600;line-height:1.4}
+.stop p{margin:2px 0 0;font-size:15px}
+.ph{position:relative;margin:10px 0 0;border-radius:10px;overflow:hidden;aspect-ratio:16/9;max-width:100%;background:var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph figcaption{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:4px}
+.tag{display:inline-block;background:var(--must);font-size:12px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:2px}
+.leg{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding-block:4px 10px}
+.leg .line{justify-self:center;width:4px;height:100%;min-height:28px;border-radius:2px}
+.chip{justify-self:start;color:#fff;font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px}
+.eat{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
+.eat li{background:var(--soft);border-radius:8px;padding:6px 10px}
+.eat span{display:inline-block;font-size:12px;font-weight:800;border:1px solid var(--ink);border-radius:4px;padding:0 6px;margin-right:6px}
+.eat b{font-weight:600;margin-right:4px}
+.btn.second{background:var(--bg);color:var(--blue);border:2px solid var(--blue);margin-top:8px}
+.howto{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--blue);border-radius:10px;color:var(--blue);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+
+/* 食べ歩き帖の中身（注文の中国語・値段・評価・写真）。店ごとにタップで開く */
+.fd{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.fd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600;color:var(--blue)}
+.fd[open] summary{border-bottom:1px solid var(--line)}
+.fd .in{padding:10px 12px 12px;display:grid;gap:10px;font-size:14px}
+.fd p{margin:0;font-size:14px}
+.fd .fp{margin:0}
+.fd .fp a{display:block;position:relative;overflow:hidden;border-radius:8px;background:var(--soft);max-width:420px}
+.fd .fp img{display:block;width:100%;height:auto}
+.fd .fp figcaption{font-size:12px;margin-top:4px}
+.fd .lk{display:flex;flex-wrap:wrap;gap:8px}
+.fd .lk a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:2px solid var(--blue);border-radius:10px;font-weight:600;text-decoration:none}
+.fd .pr{background:var(--soft);border-radius:8px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.fd .pr b{display:block;font-size:12px}
+.say{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid var(--ink);border-radius:10px;background:var(--bg);padding:8px 10px;cursor:pointer}
+.say i{font-style:normal;font-size:12px;font-weight:800;border:1px solid var(--ink);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.say[aria-pressed="true"]{background:var(--ink);color:#fff}
+.say[aria-pressed="true"] i{border-color:#fff}
+.eat .say span{display:block;border:0;padding:0;margin:0;font-size:inherit;font-weight:inherit}
+.say small{display:block;font-size:13px}
+.say span[lang]{display:block;font-size:20px;font-weight:600;line-height:1.4}
+.fd .rv b{font-variant-numeric:tabular-nums}
+.fd .rv .rl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
+.phr{display:grid;gap:8px;margin-top:12px}
+
+section{padding-bottom:12px}
+.block{margin-top:40px;padding-block:24px;border-top:4px solid var(--ink)}
+.block h2{font-size:22px;font-weight:800;margin:0 0 12px}
+
+/* 費用 */
+.total{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;margin:0}
+.costs{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.costs li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--soft);border-radius:8px;font-variant-numeric:tabular-nums}
+
+/* 修正リクエスト */
+textarea{width:100%;min-height:120px;padding:12px;border:2px solid var(--line);border-radius:12px;resize:vertical;font-size:16px}
+textarea:focus{border-color:var(--blue);outline:none}
+.send{width:100%;background:var(--ink);color:#fff;margin-top:10px}
+.send[disabled]{opacity:.5;cursor:default}
+.msg{margin:10px 0 0;font-weight:600;min-height:1.6em}
+.reqs{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.reqs li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.st{display:inline-block;font-size:12px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;color:#fff}
+.st.new{background:var(--bus)}.st.working{background:var(--blue)}.st.done{background:var(--air)}.st.error{background:var(--day)}
+.reqs .res{margin:4px 0 0;font-size:14px}
+footer{padding-block:24px 48px;font-size:13px}
+@media (max-width:420px){ .tabs button span{font-size:11px} .leg{grid-template-columns:58px 1fr} .leg .howto{grid-column:2} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>台湾 4泊5日</h1>
+    <p>12/24(木)〜12/28(月)　台北1泊 → 桃園2泊 → 台北(西門)1泊</p>
+  <p>※12/25（金）は台湾の祝日（行憲紀念日）。12/25〜27は3連休なので、観光地と道路が混みやすい。</p>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <section id="day">
+    <div class="dayhead"><span class="when" id="when"></span><h2 id="title"></h2></div>
+    <div class="map"><iframe id="gmap" title="この日のルート（Googleマップ）" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <a class="btn primary" id="openAll" target="_blank" rel="noopener">Googleマップでこの日のルートを開く</a>
+    <a class="btn second" id="foodNote" target="_blank" rel="noopener">同行者の食べ歩き帖を開く（元のページ）</a>
+    <ol class="tl" id="tl"></ol>
+  </section>
+
+  <section class="block" id="phrases">
+    <h2>どのお店でも使える中国語</h2>
+    <p>押すと中国語で読み上げます。画面をそのまま店員さんに見せても伝わります。</p>
+    <div class="phr" id="phr"></div>
+  </section>
+
+  <section class="block" id="request">
+    <h2>ここを変えたい</h2>
+    <p>行きたい場所・やめたい場所・時間など、思ったことをそのまま書いて送ってください。送ると自動でこのページに反映されます（1〜2分かかります）。</p>
+    <form id="form">
+      <label for="body" class="sr" style="position:absolute;left:-9999px">変更したい内容</label>
+      <textarea id="body" maxlength="1000" placeholder="例）3日目の朝はもっとゆっくりしたい／永康街でかき氷を食べたい"></textarea>
+      <button class="btn send" id="send" type="submit">送信する</button>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+    <ul class="reqs" id="reqs"></ul>
+  </section>
+
+  <section class="block" id="cost">
+    <h2>旅の費用（2人分の目安）</h2>
+    <p class="total">約17.5万円</p>
+    <ul class="costs">
+      <li><span>食事・観光・交通・ツアー（5日間）</span><span>約9.2万円</span></li>
+      <li><span>リビエラホテル台北 12/24（現地払い）</span><span>約1.9万円</span></li>
+      <li><span>ウォーカー桃園 12/25〜27（支払済み）</span><span>48,802円</span></li>
+      <li><span>エアラインイン台北西門 12/27（現地払い）</span><span>約1.5万円</span></li>
+    </ul>
+    <p>航空券とお土産は含みません。NT$1＝5円で計算。</p>
+  </section>
+
+  <section class="block" id="before">
+    <h2>入国前にやること</h2>
+    <ul class="costs">
+      <li><span>台湾オンライン入国カード（TWAC）</span><span>必須・無料</span></li>
+    </ul>
+    <p>紙の入国カードは廃止され、オンライン登録だけになりました。台湾に着く前に2人とも登録します。似た名前の偽サイトがあるので、下のボタン（公式 twac.immigration.gov.tw）から開いてください。</p>
+    <a class="btn second" href="https://twac.immigration.gov.tw/" target="_blank" rel="noopener">TWACを登録する（公式サイト）</a>
+  </section>
+
+  <footer>ホテル：12/24 リビエラホテル台北（楽天 RYa0nuuupb）／12/25〜27 ウォーカー桃園（エクスペディア 73611783385834）／12/27 エアラインイン台北西門（エクスペディア 73611798608076）。写真：Wikimedia Commons（CC ライセンス）</footer>
+</div>
+
+<script>
+const H1 = {n:"リビエラホテル台北", p:[25.0681,121.5255], h:1};   // 12/24 1泊（楽天）
+const H2 = {n:"ウォーカー桃園（沃客商旅 桃園館）", p:[24.9960,121.3145], h:1}; // 12/25〜27 2泊（エクスペディア）
+const H3 = {n:"エアラインイン台北西門", p:[25.0437,121.5083], h:1};  // 12/27 1泊（エクスペディア）
+const TPE = {n:"台北駅", p:[25.0477,121.5171]};
+const TYN = {n:"桃園駅（台鉄）", p:[24.9893,121.3136]};
+const MODE = {mrt:["MRT","--mrt","transit"], walk:["徒歩","--walk","walking"], bus:["ツアーバス","--bus","driving"], taxi:["タクシー","--taxi","driving"], air:["空港MRT","--air","transit"], tra:["台鉄","--air","transit"]};
+
+// legs[i] = stops[i] → stops[i+1] の移動 [手段, 分, 円(交通費のみ)]
+const DAYS = [
+ {date:"12/24(木)", title:"到着、中山で夕ごはん",
+  stops:[
+   {t:"15:10",n:"桃園空港 第1ターミナル",d:"到着・入国",p:[25.0805,121.2312]},
+   {t:"17:00",...H1,d:"チェックイン（林森北路646号）"},
+   {t:"18:15",n:"京鼎楼",d:"小籠包の夕ごはん。烏龍茶入りも食べ比べ",p:[25.0551,121.5260],
+    eat:[["代案","金品茶樓","長春路16号。19時近くまで待つなら同じ通りのこちらで小籠包"],["代案","福大山東蒸餃大王","中山駅の蒸し餃子。小籠包は明日の杭州小籠湯包で"]]},
+   {t:"19:30",n:"オークラ The Nine",d:"ヌガーをお土産に（通常20:30まで）",p:[25.0525,121.5233],
+    eat:[["代案","雙連現烤蛋糕","台湾カステラも買いたいとき。通常20:30閉店なので早めに"]]},
+   {t:"20:15",n:"雙城街夜市",d:"小腹が空いたら滷肉飯や海鮮粥",p:[25.0645,121.5243]},
+   {t:"21:30",...H1,d:""}],
+  legs:[["air",75,1600],["taxi",15,500],["walk",15],["taxi",10,500],["walk",5]]},
+
+ {date:"12/25(金・祝)", title:"台北の定番めぐり、夜に桃園へ",
+  stops:[
+   {t:"06:40",...H1,d:"チェックアウト"},
+   {t:"07:00",n:"極品光復素食包子店",d:"光復市場で野菜まんの朝ごはん（祝日の営業は未確認）",must:1,p:[25.0365,121.5595],
+    eat:[["代案","fruitos 森果治","行天宮に行く場合。フルーツサンド（マンゴーは12月の販売未確認）"],["代案","不老客家傳統麻糬","森果治とセットで。ピーナッツと黒ごまのお餅"]]},
+   {t:"07:50",...TPE,d:"大きい荷物をコインロッカーへ"},
+   {t:"08:15",n:"阜杭豆漿",d:"余裕があれば豆乳スープと厚焼きパン（行列あり）",p:[25.0442,121.5248]},
+   {t:"09:30",n:"龍山寺",d:"お参り",p:[25.0373,121.4999]},
+   {t:"10:45",n:"中正紀念堂",d:"衛兵の交代を見る",p:[25.0355,121.5202]},
+   {t:"11:30",n:"杭州小籠湯包 本店",d:"小籠包と酸辣湯を2人で",p:[25.0341,121.5237],
+    eat:[["代案","好公道金雞園","混んでいたら永康街で小籠包とねぎ餅"],["代案","雙月食品社 青島店","善導寺で昼を迎える場合。ごまのまぜそばと鶏スープ"]]},
+   {t:"12:30",n:"永康街",d:"牛肉麺・お茶屋さん・タピオカ・カフェ",must:1,p:[25.0322,121.5295],
+    eat:[["必食","天津蔥抓餅","6番「總匯」（台湾バジル・ハム・チーズ・卵入り）を2人でシェア"]]},
+   {t:"14:30",n:"美景紅油抄手",d:"余裕があれば。頂好名店城の地下1階で辛いワンタンと担々麺（金曜は通常15:30から中休み）",p:[25.0418,121.5479]},
+   {t:"16:00",n:"台北101 展望台",d:"夕暮れの景色。下でパイナップルケーキ",p:[25.0332,121.5649]},
+   {t:"18:15",n:"心潮飯店",d:"台湾料理の夕ごはん。厚切り排骨の炒飯が候補",p:[25.0405,121.5666]},
+   {t:"20:00",...TPE,d:"荷物を出して台鉄に乗る"},
+   {t:"20:50",...TYN,d:""},
+   {t:"21:05",...H2,d:"チェックイン（中山東路51号 11階）"}],
+  legs:[["taxi",15,600],["mrt",20,200],["mrt",10,100],["mrt",20,200],["mrt",15,200],["walk",8],["walk",10],["mrt",20,200],["taxi",10,600],["walk",20],["mrt",30,250],["tra",45,450],["walk",12]]},
+
+ {date:"12/26(土)", title:"野柳・十分・九份ツアー",
+  stops:[
+   {t:"09:45",...H2,d:"朝はゆっくり"},
+   {t:"10:00",...TYN,d:""},
+   {t:"10:45",n:"正豪季水餃",d:"エビ水餃子の早めのお昼（集合まで余裕がなければ入らず集合へ）",p:[25.0462,121.5189]},
+   {t:"11:45",n:"台北駅 M3出口",d:"ツアー集合（11:45集合・12:00出発、黄色い制服のガイド）",must:1,p:[25.0466,121.5160]},
+   {t:"13:15",n:"野柳地質公園",d:"女王頭。入園券はKlookで購入済み",p:[25.2063,121.6905]},
+   {t:"15:15",n:"十分瀑布",d:"滝",p:[25.0483,121.7875]},
+   {t:"16:15",n:"十分老街",d:"ランタン上げ（ツアー代に含まれない）",p:[25.0424,121.7764],
+    eat:[["軽食","溜哥雞翅包飯","ご飯を詰めた炭火焼き手羽先。2人で1本から"],["甘いもの","十分幸福花生捲冰淇淋","ピーナッツ巻きアイス。九份の阿珠に行くならここは手羽先だけでも"]]},
+   {t:"18:00",n:"九份老街",d:"提灯の街を歩く・阿妹茶楼で台湾茶",p:[25.1098,121.8452],
+    eat:[["最初に","阿珠雪在燒","基山街20号。ピーナッツ巻きアイス。閉店が早い"],["次に","金枝紅糟肉圓","豚肉とタケノコ入りの肉圓を1個シェア"],["芋圓","阿柑姨芋圓","豎崎路5号。温かいミックス芋圓。階段を上った先"],["撮影","豎崎路の階段","赤提灯と茶樓"],["お茶","阿妹茶楼","台湾茶とお茶菓子。時間が足りなければ外観だけ"],
+         ["代案","賴阿婆芋圓","基山街143号。阿柑姨の階段・行列が厳しければ"],["代案","九份阿牧包子","阿柑姨の隣で小籠包（夕方の営業は未確認）"],["代案","九份茶坊","阿妹茶楼に入れなかったら。基山街142号・通常20時閉店"],["代案","年代客棧牛肉麵","豎崎路9号。冷えたら温かい牛肉麺"]]},
+   {t:"21:00",n:"饒河夜市",d:"ツアー解散。胡椒餅",p:[25.0509,121.5774]},
+   {t:"22:00",...TPE,d:""},
+   {t:"23:00",...H2,d:""}],
+  legs:[["walk",12],["tra",45,450],["walk",10],["bus",75],["bus",60],["walk",10],["bus",60],["bus",75],["mrt",25,250],["tra",60,450]]},
+
+ {date:"12/27(日)", title:"西門に移って故宮、寧夏夜市と夜の西門町",
+  stops:[
+   {t:"08:00",...H2,d:"チェックアウト"},
+   {t:"08:15",...TYN,d:""},
+   {t:"09:10",...H3,d:"荷物を預ける（中華路一段59号）"},
+   {t:"10:00",n:"国立故宮博物院",d:"翡翠の白菜など",p:[25.1024,121.5485]},
+   {t:"12:45",n:"阿城鵝肉",d:"燻製ガチョウと鵝油飯のお昼",p:[25.0560,121.5301]},
+   {t:"14:15",n:"Messy Mark",d:"自分で描くラテアート、スイカジャスミンティー（混むと待ちあり）",must:1,p:[25.0716,121.5149]},
+   {t:"15:45",n:"迪化街",d:"乾物・雑貨の街を歩く",p:[25.0560,121.5100]},
+   {t:"17:00",n:"大稻埕碼頭",d:"川辺で夕日",p:[25.0563,121.5084]},
+   {t:"18:00",n:"寧夏夜市",d:"写真のフルーツチーズ餅を探す",p:[25.0567,121.5154],
+    eat:[["必食","フルーツチーズ餅（水果奶酪麻糬）","チーズと果物を2種類ずつ選ぶ。店は未特定"],["屋台","黑丸手作地瓜球","さつまいもボール。蓬萊國小側の41番が目印"],["代案","菓酪格格御糬點心所","写真の屋台が見つからないとき。民生西路213号"]]},
+   {t:"19:30",n:"西門紅樓",d:"雑貨を探して記念撮影（日曜は通常21時まで）",p:[25.0420,121.5069]},
+   {t:"20:30",n:"天天利美食坊",d:"半熟卵をのせた魯肉飯と大根餅の夕ごはん",p:[25.0450,121.5075],
+    eat:[["21:15","阿宗麵線","余裕があれば。とろみのある台湾そうめんを小サイズで。天天利の行列が長いときもこちら"],["22:00","幸福堂 西門町旗艦店","余裕があれば。黒糖タピオカミルク"]]},
+   {t:"22:30",n:"DON DON DONKI 西門店",d:"台湾のお菓子やお土産を探す（24時間営業・武昌街側の入口）",p:[25.0445,121.5066]},
+   {t:"23:30",...H3,d:"チェックイン・荷造り"}],
+  legs:[["walk",12],["tra",45,450],["taxi",35,2000],["taxi",40,2000],["taxi",15,750],["taxi",10,750],["walk",15],["walk",15],["mrt",15,200],["walk",5],["walk",5],["walk",5]]},
+
+ {date:"12/28(月)", title:"朝ごはんを食べて帰国",
+  stops:[
+   {t:"07:45",...H3,d:""},
+   {t:"08:00",n:"香滿園",d:"魯肉飯とスープの朝ごはん",p:[25.0578,121.5205],
+    eat:[["代案","五湖豆漿","小籠包と蛋餅にするなら。南京復興まで移動する分、早めに出発"]]},
+   {t:"09:30",...H3,d:"チェックアウト（11:00まで）"},
+   {t:"10:00",...TPE,d:"空港MRTに乗る"},
+   {t:"11:00",n:"桃園空港 第1ターミナル",d:"チェックイン",p:[25.0805,121.2312]}],
+  legs:[["taxi",10,500],["taxi",10,500],["walk",12],["air",50,1600]]},
+];
+
+const PHOTO = {"桃園空港 第1ターミナル":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Exterior_of_Terminal_1%2C_Taoyuan_Airport_20141230.jpg/960px-Exterior_of_Terminal_1%2C_Taoyuan_Airport_20141230.jpg","g":0},"京鼎楼":{"u":"https://upload.wikimedia.org/wikipedia/commons/d/d2/Xiao_Long_Bao_by_Junhao%21.jpg","g":1},"寧夏夜市":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Ningxia_Night_Market_20250520.jpg/960px-Ningxia_Night_Market_20250520.jpg","g":0},"阜杭豆漿":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Fuhang.jpg/960px-Fuhang.jpg","g":0},"龍山寺":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Longshan_Temple%2C_Taipei_01.jpg/960px-Longshan_Temple%2C_Taipei_01.jpg","g":0},"中正紀念堂":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Chiang_Kai-shek_memorial_amk.jpg/960px-Chiang_Kai-shek_memorial_amk.jpg","g":0},"永康街":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/TW_%E5%8F%B0%E7%81%A3_Taiwan_%E5%8F%B0%E5%8C%97_Taipei_%E5%A4%A7%E5%AE%89%E5%8D%80_Da%27An_%E6%B0%B8%E5%BA%B7%E8%A1%97_Yongkang_Street_morning_March_2024_R12S_110.jpg/960px-TW_%E5%8F%B0%E7%81%A3_Taiwan_%E5%8F%B0%E5%8C%97_Taipei_%E5%A4%A7%E5%AE%89%E5%8D%80_Da%27An_%E6%B0%B8%E5%BA%B7%E8%A1%97_Yongkang_Street_morning_March_2024_R12S_110.jpg","g":0},"台北101 展望台":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Taipei_Night_Skyline_from_Hongludi_20240113.jpg/960px-Taipei_Night_Skyline_from_Hongludi_20240113.jpg","g":0},"心潮飯店":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/A_typical_food_set_of_Taiwanese_cuisine.jpg/960px-A_typical_food_set_of_Taiwanese_cuisine.jpg","g":1},"正豪季水餃":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Shui_jiao_1.jpg/960px-Shui_jiao_1.jpg","g":1},"台北駅 東3門":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Taipei_Taiwan_ROCMP-Taipei-Station-Building-01.jpg/960px-Taipei_Taiwan_ROCMP-Taipei-Station-Building-01.jpg","g":0},"十分老街":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/TRA_DRC1029_and_Pingxi_Sky_Lanterns_at_Shifen_Old_Street_20171028.jpg/960px-TRA_DRC1029_and_Pingxi_Sky_Lanterns_at_Shifen_Old_Street_20171028.jpg","g":0},"十分瀑布":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Shifen_Waterfall_20130902.jpg/960px-Shifen_Waterfall_20130902.jpg","g":0},"九份老街":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Jiufen_at_night_lantern_glow.jpg/960px-Jiufen_at_night_lantern_glow.jpg","g":0},"野柳地質公園":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Queen%E2%80%99s_Head_in_April_2024.jpg/960px-Queen%E2%80%99s_Head_in_April_2024.jpg","g":0},"台北駅 M3出口":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Taipei_Taiwan_ROCMP-Taipei-Station-Building-01.jpg/960px-Taipei_Taiwan_ROCMP-Taipei-Station-Building-01.jpg","g":0},"阿妹茶楼":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/A-Mei_Tea_House%2C_Jiufen%2C_2024.jpg/960px-A-Mei_Tea_House%2C_Jiufen%2C_2024.jpg","g":0},"饒河夜市":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg/960px-East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg","g":0},"国立故宮博物院":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Taipei_Taiwan_National-Palace-Museum-01.jpg/960px-Taipei_Taiwan_National-Palace-Museum-01.jpg","g":0},"Messy Mark":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Latte_art.jpg/960px-Latte_art.jpg","g":1},"迪化街":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Buildings_along_Dihua_Street_07.23_%282%29.jpg/960px-Buildings_along_Dihua_Street_07.23_%282%29.jpg","g":0},"大稻埕碼頭":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/%E5%A4%A7%E7%A8%BB%E5%9F%95%E7%A2%BC%E9%A0%AD_Dadaocheng_Pier_-_panoramio.jpg/960px-%E5%A4%A7%E7%A8%BB%E5%9F%95%E7%A2%BC%E9%A0%AD_Dadaocheng_Pier_-_panoramio.jpg","g":0},"台北駅のあたり":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/%E5%8F%B0%E5%8C%97%E8%BB%8A%E7%AB%99%E5%A4%A7%E5%BB%B3_Taipei_Rail_Station_Lobby_-_panoramio.jpg/960px-%E5%8F%B0%E5%8C%97%E8%BB%8A%E7%AB%99%E5%A4%A7%E5%BB%B3_Taipei_Rail_Station_Lobby_-_panoramio.jpg","g":0},"香滿園":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Lurou_fan%28Taiwanese_cuisine%29.jpg/960px-Lurou_fan%28Taiwanese_cuisine%29.jpg","g":1},"オークラ The Nine":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Nougat.jpg/960px-Nougat.jpg","g":1},"阿城鵝肉":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Taiwanese_cuisine.jpg/960px-Taiwanese_cuisine.jpg","g":1}};
+const FOOD = "https://taiwan-tabearuki-26dec.mochano1222.chatgpt.site/"; // 同行者の食べ歩き帖（#day1〜#day5）
+// ---- 食べ歩き帖の中身（同行者のページの d.json / reviews.json / photos.json と値段表を 2026-12-24 に取り込み） ----
+const FIDX = {"京鼎楼":0,"金品茶樓":1,"福大山東蒸餃大王":2,"オークラ The Nine":3,"雙城街夜市":4,"雙連現烤蛋糕":43,"極品光復素食包子店":5,"fruitos 森果治":12,"不老客家傳統麻糬":13,"阜杭豆漿":6,"杭州小籠湯包 本店":7,"好公道金雞園":8,"雙月食品社 青島店":14,"天津蔥抓餅":9,"美景紅油抄手":10,"心潮飯店":11,"正豪季水餃":15,"溜哥雞翅包飯":18,"十分幸福花生捲冰淇淋":19,"阿珠雪在燒":20,"金枝紅糟肉圓":21,"阿柑姨芋圓":26,"阿妹茶楼":24,"賴阿婆芋圓":22,"九份阿牧包子":27,"九份茶坊":25,"年代客棧牛肉麵":28,"阿城鵝肉":29,"フルーツチーズ餅（水果奶酪麻糬）":31,"黑丸手作地瓜球":32,"菓酪格格御糬點心所":33,"天天利美食坊":35,"阿宗麵線":36,"幸福堂 西門町旗艦店":37,"香滿園":39,"五湖豆漿":42};
+const FD = {"0":{"q":"京鼎樓 長春路47號","o":[["小籠包を1せいろ","請給我一籠小籠包。"],["烏龍茶入りも1せいろ","再加一籠烏龍茶小籠包。"]],"g":4,"pr":"小籠包 6個 145元・10個 240元|烏龍茶入り 6個 165元・10個 270元","ps":"https://alpha-0619.github.io/taiwan-menus/jin-din-rou-taipei/","rv":{"score":3.7,"count":19,"note":"小籠包は定番ですが、愛食記の評価は杭州・好公道より控えめ。予定通り第一候補に。","url":"https://ifoodie.tw/restaurant/559d0240c03a103ee86c32e5-%E4%BA%AC%E9%BC%8E%E6%A8%93","source":"愛食記","social":[]},"ph":{"file":"photos/food-0.png","page":"https://note.com/robotakun/n/n8019eb3c5e64","caption":"烏龍茶入り小籠包"}},"1":{"q":"金品茶樓 台北 長春路16號","o":[["小籠包を1せいろ","請給我一籠小籠包。"]],"pr":"小籠包 8個 200元","ps":"https://tabilover.jcb.jp/index.php/twn/blog/restaurant/kingping","rv":{"score":3.5,"count":5,"note":"少数の口コミで評価は控えめ。京鼎樓が混雑した場合の近場の代案。","url":"https://ifoodie.tw/restaurant/60460805cd995777b04dc12e-%E9%87%91%E5%93%81%E8%8C%B6%E6%A8%93","source":"愛食記","social":[]},"ph":{"file":"photos/food-1.jpg","page":"https://www.veltra.com/jp/asia/taiwan/taipei/a/137250","caption":"小籠包"}},"2":{"q":"台北 福大山東蒸餃大王","o":[["蒸し餃子を1せいろ","請給我一籠蒸餃。"]],"g":4,"pr":"蒸し餃子 1せいろ 90元","rv":{"score":4.2,"count":70,"note":"金品茶樓より愛食記で高評価・多数の口コミ。蒸し餃子でもよければ優先する代案。","url":"https://www.ifoodie.tw/restaurant/559d861fc03a103ee86c83ae","source":"愛食記","social":[]},"ph":{"file":"photos/user-dumplings.webp","crop":[0,577,353,347],"caption":"福大蒸餃"}},"3":{"q":"大倉久和大飯店 The Nine","o":[["ヌガーを1箱","我要一盒牛軋糖。"]],"pr":"ヌガー 16個入り 380元・32個入り 620元","ps":"https://shop.okurataipei.com.tw/product/9/10/","rv":{"score":null,"count":1,"note":"掲載口コミは少数。お土産目的ならそのまま。","url":"https://ifoodie.tw/restaurant/559d676bc03a103ee86c7152","source":"愛食記","social":[]},"ph":{"file":"photos/food-3.png","page":"https://shop.okurataipei.com.tw/product/","caption":"ヌガー"}},"4":{"q":"台北 雙城街夜市","o":[["滷肉飯を小盛りで1つ","我要一碗小的滷肉飯。"]],"g":4,"rv":{"score":null,"count":1,"note":"夜市全体の掲載。個別屋台の評価ではありません。","url":"https://ifoodie.tw/restaurant/6adb5e619f1e5dbde0acdbca-%E9%9B%99%E5%9F%8E%E8%A1%97%E5%A4%9C%E5%B8%82","source":"愛食記","social":[]},"ph":{"file":"photos/food-4-review.jpg","page":"https://tenjo.tw/afu-seafood/","caption":"雙城街夜市の阿富海鮮粥（参考）"}},"5":{"q":"極品光復素食包子 光復南路419巷95號","o":[["キャベツまんを1個","我要一個高麗菜包。"]],"g":4.2,"pr":"高麗菜包 1個 35元","rv":{"score":4.5,"count":9,"note":"高めの評価ですが件数は少なめ。送っていただいた写真の必食店。","url":"https://ifoodie.tw/restaurant/589f52ff2756dd5bcea2f225-%E5%85%89%E5%BE%A9%E5%B8%82%E5%A0%B4%E7%B4%A0%E9%A3%9F%E5%8C%85%E5%AD%90%E5%BA%97","source":"愛食記","social":[]},"ph":{"file":"photos/user-vegetable-bun.webp","crop":[90,650,527,478],"caption":"野菜まん"}},"6":{"q":"台北 阜杭豆漿","o":[["豆乳スープと厚焼きパンを1つずつ","請給我一碗鹹豆漿和一份厚燒餅。"]],"g":4.1,"pr":"豆乳スープ 50元＋厚焼きパン 35元|合計 85元","ps":"https://momoblog.tw/fuhangsoymilk/","rv":{"score":3.9,"count":167,"note":"Dcardでは厚焼きパン・鹹豆漿の好評がある一方、行列と一部商品の価格への指摘も。","url":"https://ifoodie.tw/restaurant/559dbd8ec03a103ee86ca34f","source":"愛食記","social":[["Dcard","https://www.dcard.tw/f/food/p/236679174"],["Dcard","https://www.dcard.tw/f/food/p/256582017"]]},"ph":{"file":"photos/food-6.jpg","page":"https://4travel.jp/os_shisetsu/10298151","caption":"台湾の朝ごはん"}},"7":{"q":"杭州小籠湯包 杭州南路二段19號","o":[["小籠包1せいろと酸辣湯1杯","我要一籠小籠湯包和一碗酸辣湯。"]],"g":3.8,"pr":"小籠湯包 8個 190元（酸辣湯は別料金）","ps":"https://wanteatfood.com/51403","rv":{"score":4.1,"count":58,"note":"薄皮で肉汁の多い湯包。口コミも多く、昼の第一候補を維持。","url":"https://www.ifoodie.tw/restaurant/559ddf2bc03a103ee86cb7fb","source":"愛食記","social":[["Dcard","https://www.dcard.tw/%40fanny4lin/post/261466505"]]},"ph":{"file":"photos/user-dumplings.webp","crop":[0,230,353,347],"caption":"杭州小籠湯包"}},"8":{"q":"好公道金雞園 永康街","o":[["小籠包を1せいろ","請給我一籠小籠包。"]],"g":4,"pr":"小籠包 1せいろ 160元","ps":"https://alinalife.tw/jin-ji-yuan/","rv":{"score":4.2,"count":32,"note":"杭州より愛食記の点数がわずかに高い。混雑時に優先する代案。","url":"https://www.ifoodie.tw/restaurant/559d9828c03a103ee86c8e21","source":"愛食記","social":[["Dcard","https://www.dcard.tw/f/food/p/260634184"]]},"ph":{"file":"photos/food-8.jpg","page":"https://danielfooddiary.com/2020/02/27/jinjinyuan/","caption":"小籠包"}},"9":{"q":"天津蔥抓餅 永康街6巷1號","o":[["6番の全部入りを1枚","我要一份六號總匯蔥抓餅。"]],"g":3.6,"pr":"6番・總匯 1枚 60元","ps":"https://www.lemon8-app.com/%40user6519608417296/7607010169628819988?region=jp","rv":{"score":4,"count":77,"note":"評価は賛否あり。Dcardには塩気や焼き加減への不満も。ご希望の6番を優先。","url":"https://ifoodie.tw/restaurant/559d5578c03a103ee86c6519-%E5%A4%A9%E6%B4%A5%E8%94%A5%E6%8A%93%E9%A4%85","source":"愛食記","social":[["Dcard","https://www.dcard.tw/f/food/p/256455650"]]},"ph":{"file":"photos/user-scallion-pancake.webp","crop":[86,790,531,338],"caption":"蔥抓餅・總匯"}},"10":{"q":"台北 美景紅油抄手","o":[["辛いワンタンと担々麺を1つずつ","我要一份紅油抄手和一碗擔擔麵。"]],"g":4.2,"pr":"ワンタン 75元＋担々麺 70元|合計 145元","rv":{"score":4.2,"count":52,"note":"紅油ワンタンの辛さが魅力。Dcardでは酸辣の物足りなさを指摘する声も。","url":"https://www.ifoodie.tw/restaurant/559d81dcc03a103ee86c81af-%E7%BE%8E%E6%99%AF%E7%B4%85%E6%B2%B9%E6%8A%84%E6%89%8B","source":"愛食記","social":[["Dcard","https://www.dcard.tw/f/food/p/259491491"]]},"ph":{"file":"photos/user-dumplings.webp","crop":[353,577,353,347],"caption":"美景紅油抄手"}},"11":{"q":"心潮飯店 微風信義","o":[["排骨炒飯を1つ","我要一份排骨炒飯。"]],"g":4.2,"pr":"厚炸排骨菜香炒飯 1皿 450元","ps":"https://sunnypoen101.pixnet.net/blog/posts/842567460514858570","rv":{"score":4.2,"count":42,"note":"炒飯と台湾料理、レトロな雰囲気が特徴。","url":"https://ifoodie.tw/restaurant/5e3d729e2756dd6fdd794ecc","source":"愛食記","social":[]},"ph":{"file":"photos/food-11.jpg","page":"https://sncchan0608.pixnet.net/blog/posts/13361356624","caption":"厚炸排骨炒飯"}},"12":{"q":"台北 fruitos 森果治","o":[["今日は何のフルーツサンドがありますか？","請問今天有什麼水果三明治？"]],"g":4.5,"pr":"マンゴーサンド 1個 70元（季節限定）","rv":{"score":4.5,"count":6,"note":"季節のフルーツサンドが魅力。口コミが少なく冬のマンゴーは未確認。","url":"https://ifoodie.tw/restaurant/5fea9c0902935e77eef8e757","source":"愛食記","social":[]},"ph":{"file":"photos/user-breakfast.webp","crop":[0,580,353,350],"caption":"フルーツサンド"}},"13":{"q":"不老客家傳統麻糬 行天宮","o":[["ピーナッツと黒ごまを1個ずつ","花生和黑芝麻各一顆，謝謝。"]],"g":4.3,"pr":"お餅 1個 14元・2個 28元","ps":"https://udn.com/news/story/7270/9229462","rv":{"score":4.4,"count":182,"note":"多数の食記。Dcardでは厚く弾力のある皮、甘すぎない餡が好評。","url":"https://ifoodie.tw/restaurant/559db603c03a103ee86c9e2d","source":"愛食記","social":[["Dcard","https://www.dcard.tw/%40iamyuki_foodie/post/259102654"]]},"ph":{"file":"photos/user-sweets.webp","crop":[353,658,265,331],"caption":"不老麻糬"}},"14":{"q":"台北 雙月食品社 青島店","o":[["ごまのまぜそばと鶏スープを1つずつ","我要一份愛恨椒芝麵和一碗雞湯。"]],"g":4.8,"pr":"愛恨椒芝麵 1皿 80元（スープは別料金）","ps":"https://orztrickster.com/%E6%97%85%E9%81%8A%E5%9C%B0%E9%BB%9E/%E9%9B%99%E6%9C%88%E9%A3%9F%E5%93%81%E7%A4%BE%E9%9D%92%E5%B3%B6%E5%BA%97/","rv":{"score":4.6,"count":254,"note":"高評価・多数の口コミ。善導寺にいるなら口コミ重視の昼食候補。","url":"https://ifoodie.tw/restaurant/55de00d72756dd6eac5c52d3-%E9%9B%99%E6%9C%88%E9%A3%9F%E5%93%81%E7%A4%BE-%E9%9D%92%E5%B3%B6%E5%BA%97","source":"愛食記","social":[]},"ph":{"file":"photos/user-dumplings.webp","crop":[353,230,353,347],"caption":"雙月食品社"}},"15":{"q":"正豪季水餃 忠孝西路店","o":[["エビ水餃子を10個","我要十顆蝦仁水餃。"]],"g":4.3,"pr":"エビ水餃子 10個 100元","ps":"https://upssmile.com/287105/zheng-hao-ji-dumplings","rv":{"score":4.6,"count":24,"note":"水餃子は高評価。ツアー集合時間を優先し、余裕があるときに。","url":"https://ifoodie.tw/restaurant/559daf4ac03a103ee86c9b32","source":"愛食記","social":[]},"ph":{"file":"photos/food-15-review.jpg","page":"https://ifunny.blog/hao-ji-dumpling/","caption":"水餃子"}},"18":{"q":"十分老街 溜哥雞翅包飯","o":[["ご飯入り手羽先を1本","我要一支雞翅包飯。"]],"g":3.9,"pr":"ご飯入り手羽先 1本 約75元","ps":"https://tw.trip.com/moments/theme/poi-shifen-station-24652734-restaurant-993134/","rv":{"score":null,"count":null,"note":"台湾の食旅媒体でも紹介される炭焼き手羽先。愛食記の点数は確認できず。","url":"https://ifoodie.tw/restaurant/55a5ea71c03a102ec1415739-%E6%BA%9C%E5%93%A5%E7%82%AD%E7%83%A4%E9%9B%9E%E7%BF%85%E5%8C%85%E9%A3%AF","source":"愛食記","social":[]},"ph":{"file":"photos/food-18.jpg","page":"https://kr.trip.com/moments/detail/new-taipei-city-2063-130263219/","caption":"ご飯入り手羽先"}},"19":{"q":"十分 幸福花生捲冰淇淋","o":[["ピーナッツ巻きアイスを1つ","我要一份花生捲冰淇淋。"]],"rv":{"score":null,"count":null,"note":"十分店の愛食記評価は未確認（饒河店の評価は流用しない）。現地観光記事で紹介。","url":"https://www.tripool.app/articles/shifen-old-street","source":"旅步","social":[]},"ph":{"file":"photos/food-19.jpg","page":"https://www.walkerland.com.tw/article/view/394458","caption":"ピーナッツ巻きアイス"}},"20":{"q":"九份 阿珠雪在燒","o":[["ピーナッツ巻きアイスを1つ","我要一份花生捲冰淇淋。"],["パクチー抜きで1つ","我要一份花生捲冰淇淋，不要香菜。"]],"g":4.3,"pr":"ピーナッツ巻きアイス 1本 50元","ps":"https://beccadaily.com/azhu/","rv":{"score":4.5,"count":1,"note":"点数は高いものの愛食記は1件だけ。Googleの掲載評価と合わせて判断。","url":"https://www.ifoodie.tw/restaurant/64703113cb88154252fd6168-%E9%98%BF%E7%8F%A0%E9%9B%AA%E5%9C%A8%E7%87%92","source":"愛食記","social":[]},"ph":{"file":"photos/food-20.webp","page":"https://www.rexby.com/TaiwanVisuals/ttd/spirited-away-village","caption":"ピーナッツ巻きアイス"}},"21":{"q":"九份 金枝紅糟肉圓 基山街112號","o":[["肉圓を1個","請給我一顆紅糟肉圓。"]],"g":3.3,"pr":"紅糟肉圓 1個 60元","ps":"https://fatnya.com/jiufen-food-jinzhi-red-yeast-meatball-review/","rv":{"score":3.7,"count":17,"note":"愛食記は控えめ。珍しい紅麹肉圓を食べたいときに。","url":"https://www.ifoodie.tw/restaurant/559c0b98c03a101f6d8b7fb7","source":"愛食記","social":[]},"ph":{"file":"photos/food-21.jpg","page":"https://r923e.blog109.fc2.com/blog-entry-1243.html","caption":"紅糟肉圓"}},"22":{"q":"九份 賴阿婆芋圓","o":[["温かいミックス芋圓を1杯","我要一碗熱的綜合芋圓。"]],"g":4.3,"pr":"芋圓 1杯 50元","ps":"https://dongwa.tw/laiapo-yuyuan/","rv":{"score":4.2,"count":17,"note":"阿柑姨より点数・件数が少ない。階段や混雑で時間がないときの代案。","url":"https://www.ifoodie.tw/restaurant/5633b15b2756dd46cfcfdbaf-%E8%B3%B4%E9%98%BF%E5%A9%86%E8%8A%8B%E5%9C%93","source":"愛食記","social":[["Dcard 食べ比べ","https://www.dcard.tw/f/food/p/241730754"]]},"ph":{"file":"photos/food-22.jpg","page":"https://petit-tw.jp/lai-a-po-yu-yuan/","caption":"芋圓"}},"24":{"q":"九份 阿妹茶樓","o":[["烏龍茶とお茶菓子のセットを2人分","請給我們兩份烏龍茶茶點套餐。"],["テラスに座れますか？","請問可以坐戶外的位子嗎？"]],"g":4,"pr":"烏龍茶とお茶菓子 1人 350元・2人 700元","ps":"https://dongwa.tw/ameiteahouse/","rv":{"score":4.1,"count":18,"note":"景色と茶席が目的。九份茶坊も高評価ですが食記は少数。","url":"https://ifoodie.tw/restaurant/55a4bb28c03a1002ad8adb9b","source":"愛食記","social":[]},"ph":{"file":"photos/food-24.jpg","page":"https://www.klook.com/zh-CN/activity/8291-amei-teahouse-in-jiufen-voucher-taipei/","caption":"台湾茶とお茶菓子"}},"25":{"q":"九份茶坊 基山街142號","o":[["2人でお茶をしたいです。席はありますか？","我們兩位想喝茶，請問有位子嗎？"]],"g":4.8,"pr":"席料 1人 120元＋茶葉 600元〜|2人で1種類をシェアすると 840元〜","ps":"https://taiwantour.world-tours.jp/column/jiufen-teahouse","rv":{"score":4.8,"count":4,"note":"星は高いが4件のみ。落ち着いてお茶を飲みたいときの代案。","url":"https://www.ifoodie.tw/restaurant/5bf6467923679c3942d577bd","source":"愛食記","social":[]},"ph":{"file":"photos/food-25.jpg","page":"https://www.veltra.com/jp/asia/taiwan/taipei/a/157307","caption":"台湾茶"}},"26":{"q":"九份 阿柑姨芋圓","o":[["温かいミックス芋圓を1杯","我要一碗熱的綜合芋圓。"]],"pr":"温かいミックス芋圓 1杯 60元","ps":"https://aball.tw/agan/","rv":{"score":4.7,"count":72,"note":"賴阿婆より高評価かつ口コミ多数。Dcardの食べ比べでも弾力や景色を評価する声。","url":"https://www.ifoodie.tw/restaurant/559c0b87c03a101f6d8b7fa9","source":"愛食記","social":[["Dcard 食べ比べ","https://www.dcard.tw/f/food/p/238324988"],["Dcard","https://www.dcard.tw/f/food/p/241730754"]]},"ph":{"file":"photos/user-sweets.webp","crop":[88,658,265,331],"caption":"阿柑姨芋圓"}},"27":{"q":"九份 阿牧包子","o":[["小籠包はまだありますか？","請問還有小籠包嗎？"]],"pr":"小籠湯包 10個 200元","ps":"https://www.popdaily.com.tw/forum/travel/1657270?amp=1&is_app=true","rv":{"score":4.5,"count":4,"note":"酵母で発酵させた生地が特徴。口コミは少数なので参考。","url":"https://ifoodie.tw/restaurant/5a1da5082756dd68a4f06f50","source":"愛食記","social":[]},"ph":{"file":"photos/food-27.jpg","page":"https://www.dcard.tw/%40aedwarda/post/257209611","caption":"店舗・料理の参考写真"}},"28":{"q":"九份 年代客棧牛肉麵","o":[["牛肉麺を1杯","請給我一碗牛肉麵。"]],"g":4.6,"rv":{"score":5,"count":1,"note":"愛食記は1件のみ。点数だけで最優先にはしない。","url":"https://ifoodie.tw/restaurant/67e22378927f8018649ba67b-%E5%B9%B4%E4%BB%A3%E5%AE%A2%E6%A3%A7%E7%89%9B%E8%82%89%E9%BA%B5","source":"愛食記","social":[]},"ph":{"file":"photos/food-28.jpg","page":"https://pfse64289.pixnet.net/blog/posts/15347290649","caption":"牛肉麺"}},"29":{"q":"台北 阿城鵝肉 吉林店","o":[["燻製ガチョウ少量と鵝油飯を1杯","我要一小份煙燻鵝肉和一碗鵝油飯。"]],"g":4.5,"pr":"燻製ガチョウ 220元＋鵝油飯 25元|合計 245元（吉林2号店の参考価格）","ps":"https://www.youtube.com/watch?v=hErGPs66QfU","rv":{"score":4.1,"count":68,"note":"吉林路105号の本店。燻製ガチョウが人気。","url":"https://ifoodie.tw/restaurant/55a4f8c9c03a10241de63ccf-%E9%98%BF%E5%9F%8E%E9%B5%9D%E8%82%89","source":"愛食記","social":[]},"ph":{"file":"photos/food-29.jpg","page":"https://www.walkerland.com.tw/article/view/344127","caption":"ガチョウ料理"}},"31":{"q":"台北 寧夏夜市","o":[["このフルーツ餅は近くで買えますか？","請問這附近有賣這種水果奶酪麻糬嗎？"],["このフルーツチーズ餅を1個","我要一個這種水果奶酪麻糬。"]],"g":4.2,"pr":"フルーツチーズ餅 1個 120元","rv":{"score":null,"count":null,"note":"写真の屋台の店名は未特定のため、個店の愛食記評価は付けません。Googleは寧夏夜市全体。","url":null,"source":"愛食記","social":[]},"ph":{"file":"photos/user-fruit-mochi.webp","crop":[60,300,575,820],"caption":"フルーツチーズ餅（写真の屋台は未特定）"}},"32":{"q":"寧夏夜市 黑丸手作地瓜球","o":[["さつまいもボールを小袋で1つ","我要一份小份的地瓜球。"]],"pr":"さつまいもボール 小袋 50元","ps":"https://supertaste.tvbs.com.tw/pack/338010?from=readmore_article_350423","rv":{"score":null,"count":null,"note":"愛食記に写真付き食記あり。個店の星は未確認。","url":"https://ifoodie.tw/post/65a49815927f804b297c7e39","source":"愛食記","social":[]},"ph":{"file":"photos/user-sweets.webp","crop":[88,326,265,332],"caption":"さつまいもボール（料理例・店は未確認）"}},"33":{"q":"菓酪格格御糬點心所 民生西路213號","o":[["フルーツチーズ餅を1個","我要一個水果乳酪麻糬。"]],"g":3.7,"pr":"フルーツチーズ餅 1個 約120元","ps":"https://irenelife.com/blog/post/chipmunk","rv":{"score":null,"count":1,"note":"写真の屋台とは同一店か未確認。民生西路213号でフルーツチーズ餅の食記あり。","url":"https://www.ifoodie.tw/restaurant/6aa2ae2d6c5f2a344adbdcee","source":"愛食記","social":[]},"ph":{"file":"photos/food-33.jpg","page":"https://irenelife.com/blog/post/chipmunk","caption":"フルーツチーズ餅"}},"35":{"q":"台北 天天利美食坊","o":[["半熟卵のせ滷肉飯を小盛りで1つ","我要一碗小的滷肉飯，加一顆半熟蛋。"]],"g":4.1,"pr":"半熟卵のせ滷肉飯 小 50元","ps":"https://ifunny.blog/tiantainli/","rv":{"score":4.2,"count":105,"note":"Dcardでも半熟卵のせ魯肉飯、回転の速さが好評。行列時は外帯も。","url":"https://ifoodie.tw/restaurant/55a496c6c03a1002ad8ad0ed","source":"愛食記","social":[["Dcard","https://www.dcard.tw/f/food/p/237166848"]]},"ph":{"file":"photos/food-35.jpg","page":"https://wind.suzukihiro.tw/daydayli/","caption":"半熟卵のせ魯肉飯"}},"36":{"q":"阿宗麵線 西門町","o":[["麺線を小サイズで1つ","我要一碗小的麵線。"]],"g":4,"pr":"麺線 小 70元","ps":"https://rankedfood.com/restaurant/%E9%98%BF%E5%AE%97%E9%BA%B5%E7%B7%9A/","rv":{"score":4.1,"count":38,"note":"立ち食いが特徴の麺線。口コミ数も一定あり。","url":"https://ifoodie.tw/restaurant/55a5122dc03a10241de645b8-%E9%98%BF%E5%AE%97%E9%BA%B5%E7%B7%9A","source":"愛食記","social":[]},"ph":{"file":"photos/food-36.webp","page":"https://www.noahgetaways.tw/chapter-1475201","caption":"麺線"}},"37":{"q":"幸福堂 西門町全球旗艦店","o":[["黒糖タピオカミルクを1杯","我要一杯黑糖珍珠鮮奶。"]],"g":3,"pr":"黒糖タピオカミルク 1杯 120元","ps":"https://hubwalk.co/zh-tw/tw/taipei/ximen/xing-fu-tang-ximen","rv":{"score":null,"count":1,"note":"西門町の掲載は1件。星は確認できず、既存のGoogle評価も参考に。","url":"https://www.ifoodie.tw/restaurant/69d7a735927f807ca333daf5-%E5%B9%B8%E7%A6%8F%E5%A0%82","source":"愛食記","social":[]},"ph":{"file":"photos/food-37.jpg","page":"https://www.xingfutang.com.tw/article_d.php?id=513&lang=tw&tb=8","caption":"黒糖タピオカミルク"}},"39":{"q":"香滿園 滷肉飯 雙連","o":[["滷肉飯を小盛りで1つ","我要一碗小的滷肉飯。"]],"pr":"滷肉飯 小 35元","ps":"https://zanzan.tw/archives/a00135","rv":{"score":4.5,"count":33,"note":"PTTでも魯肉飯を評価する投稿あり。帰国日の朝食候補を維持。","url":"https://ifoodie.tw/restaurant/559db73ac03a103ee86c9ea4","source":"愛食記","social":[["PTT","https://www.ptt.cc/bbs/Taipei/M.1423658661.A.BCD.html"],["PTT","https://www.ptt.cc/bbs/Food/M.1587226993.A.B5E.html"]]},"ph":{"file":"photos/food-39.jpg","page":"https://www.taipeinavi.com/food/1226/","caption":"魯肉飯"}},"42":{"q":"台北 五湖豆漿 興安街","o":[["小籠包1せいろと蛋餅1つ","我要一籠小籠包和一份蛋餅。"]],"pr":"小籠包 8個 90元＋蛋餅 27元|合計 117元","rv":{"score":4.5,"count":25,"note":"蛋餅など地元の朝食として好評。移動に余裕があるときの代案。","url":"https://www.ifoodie.tw/restaurant/559d987cc03a103ee86c8e4c","source":"愛食記","social":[]},"ph":{"file":"photos/user-breakfast.webp","crop":[353,230,353,350],"caption":"五湖豆漿"}},"43":{"q":"雙連現烤蛋糕 民生西路103號","o":[["台湾カステラを小さいサイズで1つ","我要一份小的原味古早味蛋糕。"]],"pr":"台湾カステラ プレーン 小 55元","ps":"https://plus.rurubu.jp/article/700432533","rv":{"score":null,"count":null,"note":"台湾の食旅サイト「食尚玩家」に掲載。愛食記の星は未確認。","url":"https://supertaste.tvbs.com.tw/infocard/24355","source":"食尚玩家","social":[]},"ph":{"file":"photos/user-sweets.webp","crop":[353,326,265,332],"caption":"台湾カステラ"}}};
+const COMMON = [["2人です","我們兩位。"],["どれくらい待ちますか？","請問要等多久？"],["これを1つください","請給我一份這個。"],["パクチー抜きで","請不要加香菜。"],["持ち帰りで","我要外帶。"],["お会計をお願いします","麻煩幫我結帳，謝謝。"]];
+const $ = id => document.getElementById(id);
+const ll = s => s.p.join(",");
+const yen = v => "¥" + v.toLocaleString();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const ext = (u,l) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>`;
+const sayBtn = ([jp,cn]) => `<button type="button" class="say" aria-pressed="false" data-cn="${esc(cn)}"><i>聞く</i><span><small>${esc(jp)}</small><span lang="zh-TW">${esc(cn)}</span></span></button>`;
+function food(name){ // 店名から食べ歩き帖の中身を出す（無い店は何も出さない）
+  const i = FIDX[name], f = FD[i]; if(!f) return "";
+  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.q)}`;
+  let h = "";
+  if(f.ph){
+    const p = f.ph, src = p.page || (FOOD + p.file); let box = "", img = "";
+    if(p.crop){ const [x,y,w,hh] = p.crop; box = `aspect-ratio:${w}/${hh};max-width:${Math.min(420,w)}px`; img = `position:absolute;width:${706/w*100}%;max-width:none;left:${-x/w*100}%;top:${-y/hh*100}%`; }
+    h += `<figure class="fp"><a href="${esc(src)}" target="_blank" rel="noopener noreferrer" style="${box}"><img loading="lazy" alt="${esc(p.caption)}" src="${FOOD}${esc(p.file)}" style="${img}"></a><figcaption>${esc(p.caption)}（${p.crop?"同行者の写真":"写真の出典はタップ"}）</figcaption></figure>`;
+  }
+  h += `<div class="lk"><a href="${map}" target="_blank" rel="noopener">地図で開く${f.g?`（Google ★${f.g.toFixed(1)}）`:""}</a></div>`;
+  if(f.pr) h += `<p class="pr"><b>値段の目安（台湾ドル・NT$1＝約5円）${f.ps?"　"+ext(f.ps,"出典"):""}</b>${f.pr.split("|").map(esc).join("<br>")}</p>`;
+  h += f.o.map(sayBtn).join("");
+  if(f.rv){
+    const r = f.rv, sc = r.score==null ? "点数は未確認" : r.score.toFixed(1)+"/5", ct = r.count==null ? "" : `（${r.count}件）`;
+    const links = [r.url?ext(r.url,r.source):"", ...(r.social||[]).map(([n,u])=>ext(u,n+"の食レポ"))].filter(Boolean).join("");
+    h += `<div class="rv"><p>現地の口コミ　<b>${esc(r.source)} ${sc}</b>${ct}</p><p>${esc(r.note)}</p>${links?`<div class="rl">${links}</div>`:""}</div>`;
+  }
+  return `<details class="fd"><summary>注文の中国語${f.pr?"・値段":""}・口コミを見る</summary><div class="in">${h}</div></details>`;
+}
+
+// 中国語の読み上げ（端末の音声を使う。出ない端末は Google 翻訳へ）
+let sayOn = null;
+function sayStop(){ if(sayOn){ sayOn.setAttribute("aria-pressed","false"); sayOn.querySelector("i").textContent = "聞く"; } sayOn = null; try{ speechSynthesis.cancel() }catch(e){} }
+document.addEventListener("click", e=>{
+  const b = e.target.closest(".say"); if(!b) return;
+  const was = sayOn === b; sayStop(); if(was) return;
+  const cn = b.dataset.cn, fail = ()=>{ sayStop(); window.open("https://translate.google.com/?sl=zh-TW&tl=ja&text="+encodeURIComponent(cn)+"&op=translate","_blank","noopener"); };
+  try{
+    if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return fail();
+    const vs = speechSynthesis.getVoices().filter(v=>/^(zh[-_]TW|cmn[-_]TW)/i.test(v.lang));
+    const u = new SpeechSynthesisUtterance(cn); if(vs[0]) u.voice = vs[0]; u.lang = "zh-TW"; u.rate = .83;
+    u.onend = ()=>{ if(sayOn===b) sayStop() }; u.onerror = ()=>{ if(sayOn===b) fail() };
+    sayOn = b; b.setAttribute("aria-pressed","true"); b.querySelector("i").textContent = "停止";
+    speechSynthesis.speak(u);
+  }catch(err){ fail() }
+});
+try{ speechSynthesis.getVoices() }catch(e){}
+
+function route(stops){ // 同じ場所が続く分は省く
+  return stops.map(ll).filter((p,i,a)=>i===0||p!==a[i-1]);
+}
+
+function show(i){
+  const d = DAYS[i];
+  document.querySelectorAll(".tabs button").forEach((b,j)=>b.setAttribute("aria-selected", i===j));
+  $("when").textContent = `${i+1}日目　${d.date}`;
+  $("title").textContent = d.title;
+  const r = route(d.stops);
+  $("gmap").src = `https://maps.google.com/maps?saddr=${r[0]}&daddr=${r.slice(1).join("+to:")}&hl=ja&output=embed`;
+  $("openAll").href = `https://www.google.com/maps/dir/${r.join("/")}`;
+  $("foodNote").href = `${FOOD}#day${i+1}`;
+
+  sayStop();
+  const tl = $("tl"); tl.innerHTML = "";
+  d.stops.forEach((s,j)=>{
+    tl.insertAdjacentHTML("beforeend",
+      `<li class="stop"><time>${s.t}</time><div><h3>${s.must?'<span class="tag">絶対行く</span>':""}${esc(s.n)}</h3>${s.d?`<p>${esc(s.d)}</p>`:""}${food(s.n)}${s.eat?`<ul class="eat">${s.eat.map(([k,n,m])=>`<li><span>${esc(k)}</span><b>${esc(n)}</b>${esc(m||"")}${food(n)}</li>`).join("")}</ul>`:""}${PHOTO[s.n]?`<figure class="ph"><img src="${PHOTO[s.n].u}" alt="${esc(s.n)}" loading="lazy">${PHOTO[s.n].g?"<figcaption>写真はイメージ</figcaption>":""}</figure>`:""}</div></li>`);
+    const lg = d.legs[j]; if(!lg) return;
+    const [m,min,cost] = lg, n = d.stops[j+1], c = `var(${MODE[m][1]})`;
+    const url = `https://www.google.com/maps/dir/?api=1&origin=${ll(s)}&destination=${ll(n)}&travelmode=${MODE[m][2]}`;
+    tl.insertAdjacentHTML("beforeend",
+      `<li class="leg"><span class="line" style="background:${c}"></span><span class="chip" style="background:${c}">${MODE[m][0]} ${min}分${cost?"・"+yen(cost):""}</span><a class="howto" href="${url}" target="_blank" rel="noopener">行き方</a></li>`);
+  });
+  try{ localStorage.setItem("day", i) }catch(e){}
+}
+
+DAYS.forEach((d,i)=>{
+  const b = document.createElement("button");
+  b.setAttribute("role","tab");
+  b.innerHTML = `<b>${i+1}日目</b><span>${d.date.replace(/\(.*\)/,"")}</span>`;
+  b.onclick = ()=>show(i);
+  $("tabs").appendChild(b);
+});
+$("phr").innerHTML = COMMON.map(sayBtn).join("");
+let start = 0; try{ start = +localStorage.getItem("day") || 0 }catch(e){}
+show(Math.min(start, DAYS.length-1));
+
+// ---- 修正リクエスト（Supabase に保存 → 手元の Claude が拾って反映） ----
+const SB = "https://auvwsswqloobktmicgvx.supabase.co/rest/v1";
+const KEY = "sb_publishable_hCdGbEOvvGE82w7ZxHquuQ_FDzpbZnQ";
+const HDR = {apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json"};
+const LABEL = {new:"受付", working:"反映中", done:"反映済み", error:"できなかった"};
+
+async function loadReqs(){
+  try{
+    const r = await fetch(`${SB}/edit_requests?select=id,created_at,body,status,result&order=id.desc&limit=10`, {headers:HDR});
+    const rows = await r.json();
+    $("reqs").innerHTML = rows.map(x=>`<li><span class="st ${x.status}">${LABEL[x.status]}</span>${esc(x.body)}${x.result?`<p class="res">→ ${esc(x.result)}</p>`:""}</li>`).join("");
+  }catch(e){}
+}
+$("form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const body = $("body").value.trim();
+  if(!body){ $("msg").textContent = "変えたい内容を書いてください"; return; }
+  $("send").disabled = true; $("msg").textContent = "送信中…";
+  try{
+    const r = await fetch(`${SB}/edit_requests`, {method:"POST", headers:{...HDR, Prefer:"return=minimal"}, body:JSON.stringify({body})});
+    if(!r.ok) throw new Error(r.status);
+    $("body").value = ""; $("msg").textContent = "送信しました。1〜2分でこのページに反映されます。";
+    loadReqs();
+  }catch(err){ $("msg").textContent = "送れませんでした。通信を確認してもう一度押してください。"; }
+  $("send").disabled = false;
+});
+loadReqs(); setInterval(loadReqs, 30000);
+</script>
+</body>
+</html>
