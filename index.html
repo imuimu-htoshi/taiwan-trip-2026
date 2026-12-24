@@ -194,15 +194,6 @@ footer{padding-block:24px 48px;font-size:13px}
     <p>航空券とお土産は含みません。NT$1＝5円で計算。</p>
   </section>
 
-  <section class="block" id="before">
-    <h2>入国前にやること</h2>
-    <ul class="costs">
-      <li><span>台湾オンライン入国カード（TWAC）</span><span>必須・無料</span></li>
-    </ul>
-    <p>紙の入国カードは廃止され、オンライン登録だけになりました。台湾に着く前に2人とも登録します。似た名前の偽サイトがあるので、下のボタン（公式 twac.immigration.gov.tw）から開いてください。</p>
-    <a class="btn second" href="https://twac.immigration.gov.tw/" target="_blank" rel="noopener">TWACを登録する（公式サイト）</a>
-  </section>
-
   <footer>ホテル：12/24 リビエラホテル台北（楽天 RYa0nuuupb）／12/25〜27 ウォーカー桃園（エクスペディア 73611783385834）／12/27 エアラインイン台北西門（エクスペディア 73611798608076）。写真：Wikimedia Commons（CC ライセンス）</footer>
 </div>
 
@@ -217,17 +208,17 @@ const MODE = {mrt:["MRT","--mrt","transit"], walk:["徒歩","--walk","walking"],
 
 // legs[i] = stops[i] → stops[i+1] の移動 [手段, 分, 円(交通費のみ)]
 const DAYS = [
- {date:"12/24(木)", title:"到着、中山で夕ごはん",
+ {date:"12/24(木)", title:"到着、中山で小籠包、夜はクリスマスの板橋へ",
   stops:[
    {t:"15:10",n:"桃園空港 第1ターミナル",d:"到着・入国",p:[25.0805,121.2312]},
    {t:"17:00",...H1,d:"チェックイン（林森北路646号）"},
    {t:"18:15",n:"京鼎楼",d:"小籠包の夕ごはん。烏龍茶入りも食べ比べ",p:[25.0551,121.5260],
     eat:[["代案","金品茶樓","長春路16号。19時近くまで待つなら同じ通りのこちらで小籠包"],["代案","福大山東蒸餃大王","中山駅の蒸し餃子。小籠包は明日の杭州小籠湯包で"]]},
-   {t:"19:30",n:"オークラ The Nine",d:"ヌガーをお土産に（通常20:30まで）",p:[25.0525,121.5233],
-    eat:[["代案","雙連現烤蛋糕","台湾カステラも買いたいとき。通常20:30閉店なので早めに"]]},
-   {t:"20:15",n:"雙城街夜市",d:"小腹が空いたら滷肉飯や海鮮粥",p:[25.0645,121.5243]},
-   {t:"21:30",...H1,d:""}],
-  legs:[["air",75,1600],["taxi",15,500],["walk",15],["taxi",10,500],["walk",5]]},
+   {t:"20:10",n:"新北歡樂耶誕城（板橋のクリスマスイルミネーション）",d:"クリスマスイブの夜だけの寄り道。MRT板橋駅前の広場一帯。点灯は23:00まで、光のショーは毎時00分と30分に約5分。今夜はかなり混む見込み",p:[25.0125,121.4653],
+    eat:[["代案","士林夜市","近場で済ませたいとき。MRT中山→劍潭で約10分、ホテルは隣の圓山駅。18時〜24時ごろ"],["代案","象山の夜景","台北101を見下ろす夜景。MRT中山→象山は乗り換えなし、駅から登山口10分＋階段15〜20分。暗い区間があるのでスマホのライトを。雨ならやめる"]]},
+   {t:"22:10",n:"雙城街夜市",d:"小腹が空いたら滷肉飯や海鮮粥（ホテルまで徒歩5分）",p:[25.0645,121.5243]},
+   {t:"22:45",...H1,d:""}],
+  legs:[["air",75,1600],["taxi",15,500],["mrt",40,300],["mrt",40,300],["walk",5]]},
 
  {date:"12/25(金・祝)", title:"台北の定番めぐり、夜に桃園へ",
   stops:[
@@ -287,15 +278,17 @@ const DAYS = [
    {t:"23:30",...H3,d:"チェックイン・荷造り"}],
   legs:[["walk",12],["tra",45,450],["taxi",35,2000],["taxi",40,2000],["taxi",15,750],["taxi",10,750],["walk",15],["walk",15],["mrt",15,200],["walk",5],["walk",5],["walk",5]]},
 
- {date:"12/28(月)", title:"朝ごはんを食べて帰国",
+ {date:"12/28(月)", title:"朝ごはんとヌガーのお土産、帰国",
   stops:[
    {t:"07:45",...H3,d:""},
    {t:"08:00",n:"香滿園",d:"魯肉飯とスープの朝ごはん",p:[25.0578,121.5205],
     eat:[["代案","五湖豆漿","小籠包と蛋餅にするなら。南京復興まで移動する分、早めに出発"]]},
+   {t:"08:45",n:"オークラ The Nine",d:"お土産のヌガーを買う（毎日8:30〜20:30）。香滿園から歩いて約10分",p:[25.0525,121.5233],
+    eat:[["代案","雙連現烤蛋糕","台湾カステラも買いたいとき（朝の営業は未確認）"]]},
    {t:"09:30",...H3,d:"チェックアウト（11:00まで）"},
    {t:"10:00",...TPE,d:"空港MRTに乗る"},
    {t:"11:00",n:"桃園空港 第1ターミナル",d:"チェックイン",p:[25.0805,121.2312]}],
-  legs:[["taxi",10,500],["taxi",10,500],["walk",12],["air",50,1600]]},
+  legs:[["taxi",10,500],["walk",10],["taxi",12,500],["walk",12],["air",50,1600]]},
 ];
 
 const PHOTO = {"桃園空港 第1ターミナル":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Exterior_of_Terminal_1%2C_Taoyuan_Airport_20141230.jpg/960px-Exterior_of_Terminal_1%2C_Taoyuan_Airport_20141230.jpg","g":0},"京鼎楼":{"u":"https://upload.wikimedia.org/wikipedia/commons/d/d2/Xiao_Long_Bao_by_Junhao%21.jpg","g":1},"寧夏夜市":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Ningxia_Night_Market_20250520.jpg/960px-Ningxia_Night_Market_20250520.jpg","g":0},"阜杭豆漿":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Fuhang.jpg/960px-Fuhang.jpg","g":0},"龍山寺":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Longshan_Temple%2C_Taipei_01.jpg/960px-Longshan_Temple%2C_Taipei_01.jpg","g":0},"中正紀念堂":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Chiang_Kai-shek_memorial_amk.jpg/960px-Chiang_Kai-shek_memorial_amk.jpg","g":0},"永康街":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/TW_%E5%8F%B0%E7%81%A3_Taiwan_%E5%8F%B0%E5%8C%97_Taipei_%E5%A4%A7%E5%AE%89%E5%8D%80_Da%27An_%E6%B0%B8%E5%BA%B7%E8%A1%97_Yongkang_Street_morning_March_2024_R12S_110.jpg/960px-TW_%E5%8F%B0%E7%81%A3_Taiwan_%E5%8F%B0%E5%8C%97_Taipei_%E5%A4%A7%E5%AE%89%E5%8D%80_Da%27An_%E6%B0%B8%E5%BA%B7%E8%A1%97_Yongkang_Street_morning_March_2024_R12S_110.jpg","g":0},"台北101 展望台":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Taipei_Night_Skyline_from_Hongludi_20240113.jpg/960px-Taipei_Night_Skyline_from_Hongludi_20240113.jpg","g":0},"心潮飯店":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/A_typical_food_set_of_Taiwanese_cuisine.jpg/960px-A_typical_food_set_of_Taiwanese_cuisine.jpg","g":1},"正豪季水餃":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Shui_jiao_1.jpg/960px-Shui_jiao_1.jpg","g":1},"台北駅 東3門":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Taipei_Taiwan_ROCMP-Taipei-Station-Building-01.jpg/960px-Taipei_Taiwan_ROCMP-Taipei-Station-Building-01.jpg","g":0},"十分老街":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/TRA_DRC1029_and_Pingxi_Sky_Lanterns_at_Shifen_Old_Street_20171028.jpg/960px-TRA_DRC1029_and_Pingxi_Sky_Lanterns_at_Shifen_Old_Street_20171028.jpg","g":0},"十分瀑布":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Shifen_Waterfall_20130902.jpg/960px-Shifen_Waterfall_20130902.jpg","g":0},"九份老街":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Jiufen_at_night_lantern_glow.jpg/960px-Jiufen_at_night_lantern_glow.jpg","g":0},"野柳地質公園":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Queen%E2%80%99s_Head_in_April_2024.jpg/960px-Queen%E2%80%99s_Head_in_April_2024.jpg","g":0},"台北駅 M3出口":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Taipei_Taiwan_ROCMP-Taipei-Station-Building-01.jpg/960px-Taipei_Taiwan_ROCMP-Taipei-Station-Building-01.jpg","g":0},"阿妹茶楼":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/A-Mei_Tea_House%2C_Jiufen%2C_2024.jpg/960px-A-Mei_Tea_House%2C_Jiufen%2C_2024.jpg","g":0},"饒河夜市":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg/960px-East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg","g":0},"国立故宮博物院":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Taipei_Taiwan_National-Palace-Museum-01.jpg/960px-Taipei_Taiwan_National-Palace-Museum-01.jpg","g":0},"Messy Mark":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Latte_art.jpg/960px-Latte_art.jpg","g":1},"迪化街":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Buildings_along_Dihua_Street_07.23_%282%29.jpg/960px-Buildings_along_Dihua_Street_07.23_%282%29.jpg","g":0},"大稻埕碼頭":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/%E5%A4%A7%E7%A8%BB%E5%9F%95%E7%A2%BC%E9%A0%AD_Dadaocheng_Pier_-_panoramio.jpg/960px-%E5%A4%A7%E7%A8%BB%E5%9F%95%E7%A2%BC%E9%A0%AD_Dadaocheng_Pier_-_panoramio.jpg","g":0},"台北駅のあたり":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/%E5%8F%B0%E5%8C%97%E8%BB%8A%E7%AB%99%E5%A4%A7%E5%BB%B3_Taipei_Rail_Station_Lobby_-_panoramio.jpg/960px-%E5%8F%B0%E5%8C%97%E8%BB%8A%E7%AB%99%E5%A4%A7%E5%BB%B3_Taipei_Rail_Station_Lobby_-_panoramio.jpg","g":0},"香滿園":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Lurou_fan%28Taiwanese_cuisine%29.jpg/960px-Lurou_fan%28Taiwanese_cuisine%29.jpg","g":1},"オークラ The Nine":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Nougat.jpg/960px-Nougat.jpg","g":1},"阿城鵝肉":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Taiwanese_cuisine.jpg/960px-Taiwanese_cuisine.jpg","g":1}};
