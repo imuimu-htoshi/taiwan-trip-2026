@@ -6,6 +6,7 @@
 <title>台湾 4泊5日</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* 白地・文字は1色。色は「何日目か」と「移動手段」だけに使う */
 :root{
@@ -89,6 +90,22 @@ header p{margin:4px 0 0;font-size:15px}
 .fd .rv .rl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
 .phr{display:grid;gap:8px;margin-top:12px}
 
+/* 行きたいリスト（行程に入っていない場所）。地図のピン番号と一覧の番号が同じ */
+#wmap{width:100%;height:min(62vh,440px);border-radius:12px;border:1px solid var(--line);background:var(--soft);z-index:0}
+.wpin{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.wpin.h{border-radius:6px;background:#fff;color:var(--ink);border-color:var(--ink)}
+.wpin.me{background:var(--blue);width:18px;height:18px}
+.wbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.wbar button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);font-weight:600;cursor:pointer}
+.wbar button.on{background:var(--ink);color:#fff}
+.wl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.wl li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 10px}
+.wl .no{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:800;border:0;cursor:pointer;padding:0}
+.wl b{font-weight:600;display:block}
+.wl small{display:block;font-size:13px}
+.wl .km{font-weight:600;font-variant-numeric:tabular-nums}
+.far{font-size:14px;margin-top:16px}
+
 section{padding-bottom:12px}
 .block{margin-top:40px;padding-block:24px;border-top:4px solid var(--ink)}
 .block h2{font-size:22px;font-weight:800;margin:0 0 12px}
@@ -129,6 +146,22 @@ footer{padding-block:24px 48px;font-size:13px}
     <a class="btn primary" id="openAll" target="_blank" rel="noopener">Googleマップでこの日のルートを開く</a>
     <a class="btn second" id="foodNote" target="_blank" rel="noopener">同行者の食べ歩き帖を開く（元のページ）</a>
     <ol class="tl" id="tl"></ol>
+  </section>
+
+  <section class="block" id="wish">
+    <h2>行きたいリスト（行程に入っていない場所）</h2>
+    <p>時間が空いたとき用。Googleマップの共有リストのうち、行程に入れていない場所です。番号は地図のピンと同じ。四角のHはホテル。</p>
+    <div id="wmap"></div>
+    <div class="wbar" id="wbar">
+      <button type="button" id="wnear">現在地から近い順に並べる</button>
+      <button type="button" data-a="台北">台北</button>
+      <button type="button" data-a="桃園">桃園</button>
+      <button type="button" data-a="九份">九份</button>
+    </div>
+    <p class="msg" id="wmsg" role="status"></p>
+    <ol class="wl" id="wl"></ol>
+    <a class="btn second" href="https://maps.app.goo.gl/kxtZ9afsWPHLMsxV7" target="_blank" rel="noopener">Googleマップで共有リストを開く（全50件）</a>
+    <p class="far" id="far"></p>
   </section>
 
   <section class="block" id="phrases">
@@ -173,6 +206,7 @@ footer{padding-block:24px 48px;font-size:13px}
   <footer>ホテル：12/24 リビエラホテル台北（楽天 RYa0nuuupb）／12/25〜27 ウォーカー桃園（エクスペディア 73611783385834）／12/27 エアラインイン台北西門（エクスペディア 73611798608076）。写真：Wikimedia Commons（CC ライセンス）</footer>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const H1 = {n:"リビエラホテル台北", p:[25.0681,121.5255], h:1};   // 12/24 1泊（楽天）
 const H2 = {n:"ウォーカー桃園（沃客商旅 桃園館）", p:[24.9960,121.3145], h:1}; // 12/25〜27 2泊（エクスペディア）
@@ -353,6 +387,45 @@ DAYS.forEach((d,i)=>{
 $("phr").innerHTML = COMMON.map(sayBtn).join("");
 let start = 0; try{ start = +localStorage.getItem("day") || 0 }catch(e){}
 show(Math.min(start, DAYS.length-1));
+
+// ---- 行きたいリスト（Googleマップの共有リスト 50件から、行程にある場所と台中・嘉義方面を除いた 19件。2026-12-24 取得） ----
+const WISH = [{"n":"微熱山丘 台北101店","s":"パイナップルケーキ。101のついでに買える。原材料表示を確認","p":[25.03374,121.56427],"c":"15259801954093709868","a":"台北"},{"n":"永康牛肉麵","s":"牛肉麺（永康街の近く）","p":[25.0329,121.5281],"c":"2093328631498160184","a":"台北"},{"n":"50嵐 永康店","s":"タピオカ（永康街）","p":[25.03125,121.52938],"c":"10279689506610087176","a":"台北"},{"n":"嶢陽茶行 台北永康店","s":"台湾茶。店舗が可愛い（永康街）","p":[25.03299,121.52995],"c":"3705499500264956274","a":"台北"},{"n":"鼎泰豊 信義店","s":"小籠包。この店は持ち帰り専用。店内で食べるなら近くの新生店","p":[25.0335,121.53012],"c":"10663098530229991004","a":"台北"},{"n":"小隠茶庵 東門店","s":"","p":[25.0359,121.52551],"c":"13999605312182144019","a":"台北"},{"n":"BREAD, ESPRESSO & 永康森庭","s":"","p":[25.02799,121.52741],"c":"11138640840984775811","a":"台北"},{"n":"Sixty Years of Dining","s":"萬華・康定路79号","p":[25.0404,121.50217],"c":"10325707353587816424","a":"台北"},{"n":"Hakuho","s":"大安・市民大道三段148号","p":[25.04467,121.53524],"c":"6063471230183036044","a":"台北"},{"n":"Le Cinq","s":"信義・基隆路一段83巷12号","p":[25.04667,121.56895],"c":"1011103030169963479","a":"台北"},{"n":"Moon Baking studio 松山店","s":"","p":[25.05903,121.54715],"c":"18041024851697184549","a":"台北"},{"n":"臨江街夜市","s":"Linjiang Night Market","p":[25.03014,121.55427],"c":"13429027959952006446","a":"台北"},{"n":"士林夜市","s":"","p":[25.0885,121.52435],"c":"16700031033317783849","a":"台北"},{"n":"台北市立動物園","s":"","p":[24.99856,121.58099],"c":"12321293314391594854","a":"台北"},{"n":"散散步 老宅","s":"九份の近く（瑞芳）","p":[25.10953,121.85856],"c":"18412946272632418536","a":"九份"},{"n":"竹囲漁港","s":"大園（空港の北）","p":[25.11716,121.24448],"c":"3836025548227541229","a":"桃園"},{"n":"R.B.C COFFEE HEAD 精品咖啡専門店","s":"中壢","p":[25.0137,121.20503],"c":"16317740414862663464","a":"桃園"},{"n":"友竹居茶芸館","s":"中壢","p":[24.96838,121.20147],"c":"14328677439356789742","a":"桃園"},{"n":"小旧閣楼 Glow","s":"中壢","p":[24.95557,121.21861],"c":"17574992680883144912","a":"桃園"}];
+const FAR = ["張家冰店（嘉義）","スピード Supiido（嘉義）","嘉義七彩氷果室（嘉義）","太平雲梯（嘉義・梅山）","国立自然科学博物館（台中）","天津苟不理湯包（台中）","酷庫kuku（台中）","美村點頭冰（台中）","The Old Good Tone（台中）","無為草堂（台中）","鹿港天后宮（彰化・鹿港）"];
+const AREA = {"台北":[[25.0420,121.5350],13], "桃園":[[25.0300,121.2500],11], "九份":[[25.1095,121.8500],14]};
+let wmapObj = null, wmarks = [], wme = null, wpos = null;
+const gmap1 = w => `https://www.google.com/maps?cid=${w.c}`;
+const km = (a,b) => { const R=6371, r=x=>x*Math.PI/180, dA=r(b[0]-a[0]), dO=r(b[1]-a[1]); const h=Math.sin(dA/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dO/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+function wishList(){
+  const rows = WISH.map((w,i)=>({w,i,d: wpos ? km(wpos,w.p) : null}));
+  if(wpos) rows.sort((a,b)=>a.d-b.d);
+  $("wl").innerHTML = rows.map(({w,i,d})=>`<li><button type="button" class="no" data-w="${i}" aria-label="${esc(w.n)}を地図で見る">${i+1}</button><div><b>${esc(w.n)}</b><small>${esc(w.a)}${w.s?"・"+esc(w.s):""}${d!=null?`　<span class="km">${d<1?Math.round(d*1000)+"m":d.toFixed(1)+"km"}</span>`:""}</small></div><a class="howto" href="${gmap1(w)}" target="_blank" rel="noopener">開く</a></li>`).join("");
+}
+function wishMap(){
+  if(!window.L){ $("wmap").style.display = "none"; return; }
+  const icon = (t,c) => L.divIcon({className:"", html:`<span class="wpin ${c||""}">${t}</span>`, iconSize:[28,28], iconAnchor:[14,14], popupAnchor:[0,-14]});
+  wmapObj = L.map("wmap", {scrollWheelZoom:false}).setView(AREA["台北"][0], AREA["台北"][1]);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(wmapObj);
+  wmarks = WISH.map((w,i)=>L.marker(w.p, {icon:icon(i+1), title:w.n}).addTo(wmapObj).bindPopup(`<b>${i+1}. ${esc(w.n)}</b>${w.s?"<br>"+esc(w.s):""}<br><a href="${gmap1(w)}" target="_blank" rel="noopener">Googleマップで開く</a>`));
+  [[H1,"12/24"],[H2,"12/25〜26"],[H3,"12/27"]].forEach(([h,d])=>L.marker(h.p, {icon:icon("H","h"), title:h.n, zIndexOffset:-100}).addTo(wmapObj).bindPopup(`<b>${esc(h.n)}</b><br>${d} 泊`));
+}
+function wishArea(a){ if(wmapObj) wmapObj.setView(AREA[a][0], AREA[a][1]); document.querySelectorAll("#wbar [data-a]").forEach(b=>b.classList.toggle("on", b.dataset.a===a)); }
+$("wbar").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.a) return wishArea(b.dataset.a);
+  if(!navigator.geolocation){ $("wmsg").textContent = "この端末では現在地を取れません"; return; }
+  $("wmsg").textContent = "現在地を確認中…";
+  navigator.geolocation.getCurrentPosition(g=>{
+    wpos = [g.coords.latitude, g.coords.longitude]; wishList(); b.classList.add("on");
+    $("wmsg").textContent = "近い順に並べました（直線距離）";
+    if(wmapObj){ if(wme) wme.remove(); wme = L.marker(wpos, {icon:L.divIcon({className:"", html:'<span class="wpin me"></span>', iconSize:[18,18], iconAnchor:[9,9]}), title:"現在地", zIndexOffset:500}).addTo(wmapObj); wmapObj.setView(wpos, 14); }
+  }, ()=>{ $("wmsg").textContent = "現在地を取れませんでした。位置情報の許可を確認してください"; }, {enableHighAccuracy:true, timeout:15000});
+});
+$("wl").addEventListener("click", e=>{
+  const b = e.target.closest(".no"); if(!b || !wmapObj) return;
+  const i = +b.dataset.w; wmapObj.setView(WISH[i].p, 16); wmarks[i].openPopup(); $("wmap").scrollIntoView({behavior:"smooth", block:"center"});
+});
+$("far").textContent = "今回の行動範囲の外（地図には出していません）：" + FAR.join("、");
+wishList(); wishMap(); wishArea("台北");
 
 // ---- 修正リクエスト（Supabase に保存 → 手元の Claude が拾って反映） ----
 const SB = "https://auvwsswqloobktmicgvx.supabase.co/rest/v1";
